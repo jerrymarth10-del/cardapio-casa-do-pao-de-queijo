@@ -2,7 +2,7 @@ import { createClient } from '@supabase/supabase-js';
 
 export const runtime = 'nodejs';
 
-const OFFICIAL_DELIVERY_FEE = 5;
+const OFFICIAL_DELIVERY_FEE = 6;
 
 const STORE_ID_ALIASES = {
   'cidade-alta': '11111111-1111-4111-8111-111111111111',
