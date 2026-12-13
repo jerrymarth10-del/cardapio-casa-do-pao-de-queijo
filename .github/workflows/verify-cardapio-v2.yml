@@ -23,6 +23,8 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Align Cloudflare dependencies
+        run: npm install --save-exact next@16.4.5 @opennextjs/cloudflare@1.21.0 --no-audit --no-fund
       - name: Install dependencies
         run: |
           if [ -f package-lock.json ]; then
@@ -30,21 +32,21 @@ jobs:
           else
             npm install --no-audit --no-fund
           fi
-      - name: Commit dependency lockfile
-        if: github.event_name == 'push'
-        run: |
-          if [ -n "$(git status --porcelain -- package-lock.json)" ]; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add package-lock.json
-            git commit -m "chore: lock menu dependencies"
-            git push
-          fi
       - name: Build
         run: npm run build
 
       - name: Validate Cloudflare Worker build
         run: |
-          npm install --no-save --package-lock=false @opennextjs/cloudflare
           npx --no-install opennextjs-cloudflare build
           npx --yes wrangler deploy --dry-run
+
+      - name: Commit dependency lockfile
+        if: github.event_name == 'push'
+        run: |
+          if [ -n "$(git status --porcelain -- package.json package-lock.json)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add package.json package-lock.json
+            git commit -m "chore: lock menu dependencies"
+            git push
+          fi
