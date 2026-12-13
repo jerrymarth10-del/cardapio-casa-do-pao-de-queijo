@@ -10,6 +10,6 @@
     "binding": "ASSETS"
   },
   "build": {
-    "command": "npm install --no-save --package-lock=false @opennextjs/cloudflare && node scripts/prepare-menu-assets.mjs && npx --no-install opennextjs-cloudflare build"
+    "command": "node scripts/prepare-menu-assets.mjs && npx --no-install opennextjs-cloudflare build"
   }
 }
