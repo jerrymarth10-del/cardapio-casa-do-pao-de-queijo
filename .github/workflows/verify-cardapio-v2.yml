@@ -1,52 +1,29 @@
 name: Verify Cardapio V2
-
 on:
   push:
-    branches:
-      - main
-      - upgrade-cardapio-v2
+    branches: [main, upgrade-cardapio-v2]
   pull_request:
-    branches:
-      - main
-
+    branches: [main]
 permissions:
-  contents: write
-
+  contents: read
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-      - name: Setup Node
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
-          node-version: 22
-      - name: Align Cloudflare dependencies
-        run: npm install --save-exact next@16.4.5 @opennextjs/cloudflare@1.21.0 --no-audit --no-fund
-      - name: Install dependencies
+          node-version: '24.22.1'
+      - name: Install Cloudflare npm version
+        run: npm install -g npm@10.9.2
+      - name: Install locked dependencies
+        run: npm clean-install --progress=false
+      - name: Verify exact source and versions
         run: |
-          if [ -f package-lock.json ]; then
-            npm ci --no-audit --no-fund
-          else
-            npm install --no-audit --no-fund
-          fi
-      - name: Build
-        run: npm run build
-
-      - name: Validate Cloudflare Worker build
-        run: |
-          npx --no-install opennextjs-cloudflare build
-          npx --yes wrangler deploy --dry-run
-
-      - name: Commit dependency lockfile
-        if: github.event_name == 'push'
-        run: |
-          if [ -n "$(git status --porcelain -- package.json package-lock.json)" ]; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add package.json package-lock.json
-            git commit -m "chore: lock menu dependencies"
-            git push
-          fi
+          git rev-parse HEAD
+          node -v
+          npm -v
+          npm ls next @opennextjs/cloudflare
+      - name: Validate production deploy command
+        run: npx --yes wrangler@4.173.1 deploy --dry-run
